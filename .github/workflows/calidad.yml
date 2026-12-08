@@ -1,0 +1,31 @@
+# Integración continua: en cada push o pull request se ejecutan lint, pruebas unitarias con cobertura,
+# build y pruebas E2E. Si algo falla, el cambio queda marcado en rojo en GitHub.
+name: Calidad de código
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Pruebas unitarias + cobertura (Jest + RTL + MSW)
+        run: npm run test:coverage
+      - name: Build
+        run: npm run build
+      - name: Pruebas E2E (Cypress)
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+          start: npm run dev
+          wait-on: 'http://localhost:3000'

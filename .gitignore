@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+cypress/screenshots
+cypress/videos
+cypress/downloads
+*.log
+.DS_Store
+desktop.ini
